@@ -74,6 +74,10 @@ public final class HookState {
         t.start();
     }
 
+    public static boolean isActive() {
+        return active;
+    }
+
     public static Surface virtualSurface() {
         synchronized (lock) {
             if (virtualSurface == null) {
@@ -91,7 +95,7 @@ public final class HookState {
     }
 
     public static void recordSurface(Surface s) {
-        if (s == null || s == virtualSurface) return;
+        if (!active || s == null || s == virtualSurface) return;
         boolean changed = false;
         boolean reader;
         try {
@@ -100,11 +104,18 @@ public final class HookState {
             reader = false;
         }
         synchronized (lock) {
-            List<Surface> list = reader ? readerSurfaces : previewSurfaces;
-            if (!list.contains(s)) {
-                if (list.size() >= 2) list.remove(0);
-                list.add(s);
-                changed = true;
+            if (reader) {
+                if (!readerSurfaces.contains(s)) {
+                    if (readerSurfaces.size() >= 2) readerSurfaces.remove(0);
+                    readerSurfaces.add(s);
+                    changed = true;
+                }
+            } else {
+                if (previewSurfaces.isEmpty() || previewSurfaces.get(0) != s) {
+                    previewSurfaces.clear();
+                    previewSurfaces.add(s);
+                    changed = true;
+                }
             }
         }
         if (changed) {

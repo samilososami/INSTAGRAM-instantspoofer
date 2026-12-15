@@ -14,6 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.samilososami.instantspoofer.R;
+import com.samilososami.instantspoofer.util.Lang;
 
 /** Tiny builder helpers so the screens stay readable without XML layouts. */
 public final class Ui {
@@ -125,5 +126,37 @@ public final class Ui {
         }
         tv.setCompoundDrawables(d, null, null, null);
         tv.setCompoundDrawablePadding(dp(tv.getContext(), 10));
+    }
+
+    /** Pill with ES / EN language buttons. */
+    public static LinearLayout langToggle(final Context c, final Runnable onChange) {
+        final String cur = Lang.get(c);
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.HORIZONTAL);
+        box.setBackgroundResource(R.drawable.bg_lang_pill);
+        int pad = dp(c, 3);
+        box.setPadding(pad, pad, pad, pad);
+        TextView es = langItem(c, "ES", Lang.ES.equals(cur));
+        TextView en = langItem(c, "EN", Lang.EN.equals(cur));
+        es.setContentDescription("Español");
+        en.setContentDescription("English");
+        es.setOnClickListener(v -> {
+            if (!Lang.ES.equals(Lang.get(c))) { Lang.set(c, Lang.ES); onChange.run(); }
+        });
+        en.setOnClickListener(v -> {
+            if (!Lang.EN.equals(Lang.get(c))) { Lang.set(c, Lang.EN); onChange.run(); }
+        });
+        box.addView(es);
+        box.addView(en);
+        return box;
+    }
+
+    private static TextView langItem(Context c, String label, boolean selected) {
+        TextView t = text(c, label, 12, selected ? 0xFF000000 : 0xFFA8A8A8, MEDIUM);
+        t.setGravity(Gravity.CENTER);
+        t.setLetterSpacing(0.06f);
+        t.setPadding(dp(c, 14), dp(c, 6), dp(c, 14), dp(c, 6));
+        if (selected) t.setBackgroundResource(R.drawable.bg_lang_selected);
+        return t;
     }
 }

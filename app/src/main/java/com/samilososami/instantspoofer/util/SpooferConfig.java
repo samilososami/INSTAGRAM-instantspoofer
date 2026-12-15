@@ -57,6 +57,7 @@ public final class SpooferConfig {
                 + "rm -f \"$DIR/" + CONFIG_FILE + "\"\n"
                 + "printf '{\"active\":false}\\n' > \"$DIR/" + CONFIG_FILE + "\" || { echo NO_CONFIG; exit 14; }\n"
                 + "chown \"$UG\" \"$DIR/" + CONFIG_FILE + "\" 2>/dev/null; chmod 600 \"$DIR/" + CONFIG_FILE + "\"; chcon \"$CTX\" \"$DIR/" + CONFIG_FILE + "\" 2>/dev/null\n"
+                + "am force-stop \"$T\" >/dev/null 2>&1\n"
                 + "echo OK\n";
         Root.Result r = Root.run(script, 20);
         Log.i(TAG, "deactivate(" + targetPkg + ") -> " + r.code + " " + r.out);

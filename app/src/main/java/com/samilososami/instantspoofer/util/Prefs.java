@@ -72,7 +72,7 @@ public final class Prefs {
 
     public static void clearMedia(Context c) {
         sp(c).edit().remove("media_kind").remove("media_name").remove("media_info")
-                .remove("media_ready").apply();
+                .remove("media_ready").putFloat("media_scale", 1f).putFloat("media_ox", 0f).putFloat("media_oy", 0f).apply();
     }
 
     public static boolean autoOpen(Context c) {
@@ -81,5 +81,29 @@ public final class Prefs {
 
     public static void setAutoOpen(Context c, boolean v) {
         sp(c).edit().putBoolean("auto_open", v).apply();
+    }
+
+    public static float mediaScale(Context c) {
+        return sp(c).getFloat("media_scale", 1f);
+    }
+
+    public static float mediaOx(Context c) {
+        return sp(c).getFloat("media_ox", 0f);
+    }
+
+    public static float mediaOy(Context c) {
+        return sp(c).getFloat("media_oy", 0f);
+    }
+
+    public static Transform mediaTransform(Context c) {
+        return new Transform(mediaScale(c), mediaOx(c), mediaOy(c));
+    }
+
+    public static void setTransform(Context c, float scale, float ox, float oy) {
+        sp(c).edit().putFloat("media_scale", scale).putFloat("media_ox", ox).putFloat("media_oy", oy).apply();
+    }
+
+    public static void resetTransform(Context c) {
+        sp(c).edit().putFloat("media_scale", 1f).putFloat("media_ox", 0f).putFloat("media_oy", 0f).apply();
     }
 }

@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.IBinder;
 
 import com.samilososami.instantspoofer.util.Deps;
+import com.samilososami.instantspoofer.util.Lang;
 import com.samilososami.instantspoofer.util.Prefs;
 import com.samilososami.instantspoofer.util.SpooferConfig;
 
@@ -31,6 +32,11 @@ public class SpooferService extends Service {
     private ExecutorService exec;
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(Lang.wrap(newBase));
+    }
+
+    @Override
     public void onCreate() {
         super.onCreate();
         exec = Executors.newSingleThreadExecutor();
@@ -44,11 +50,18 @@ public class SpooferService extends Service {
 
     public static void ensureChannel(Context c) {
         try {
+            Context lc = Lang.wrap(c);
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm == null || nm.getNotificationChannel(CHANNEL) != null) return;
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "Estado de la cámara virtual",
-                    NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("Aviso persistente mientras InstantSpoofer está activo");
+            if (nm == null) return;
+            String name = lc.getString(R.string.n_channel_name);
+            String desc = lc.getString(R.string.n_channel_desc);
+            NotificationChannel existing = nm.getNotificationChannel(CHANNEL);
+            if (existing != null) {
+                if (name.contentEquals(existing.getName())) return;
+                nm.deleteNotificationChannel(CHANNEL);
+            }
+            NotificationChannel ch = new NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription(desc);
             ch.setShowBadge(false);
             ch.setSound(null, null);
             ch.enableVibration(false);
@@ -67,12 +80,12 @@ public class SpooferService extends Service {
         PendingIntent stopPi = PendingIntent.getService(this, 2, stop,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Action action = new Notification.Action.Builder(
-                Icon.createWithResource(this, R.drawable.ic_stop), "Detener", stopPi).build();
+                Icon.createWithResource(this, R.drawable.ic_stop), getString(R.string.n_stop), stopPi).build();
         Notification.Builder b = new Notification.Builder(this, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat)
+                .setSmallIcon(R.drawable.ic_notif)
                 .setColor(getColor(R.color.ig_blue))
-                .setContentTitle("InstantSpoofer está activo")
-                .setContentText("Cámara virtual en " + label + " · toca para gestionar")
+                .setContentTitle(getString(R.string.n_title))
+                .setContentText(getString(R.string.n_text, label))
                 .setContentIntent(pi)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)

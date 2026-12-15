@@ -47,7 +47,7 @@ public final class Camera2Hook {
                 new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
-                        HookState.virtualSurface();
+                        if (HookState.isActive()) HookState.virtualSurface();
                     }
                 }));
 
@@ -57,7 +57,7 @@ public final class Camera2Hook {
                 new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
-                        HookState.virtualSurface();
+                        if (HookState.isActive()) HookState.virtualSurface();
                     }
                 }));
 
@@ -67,6 +67,7 @@ public final class Camera2Hook {
                 new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
+                        if (!HookState.isActive()) return;
                         try {
                             Surface vs = HookState.virtualSurface();
                             if (vs != null) param.args[0] = Collections.singletonList(vs);
@@ -87,6 +88,7 @@ public final class Camera2Hook {
                 new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
+                        if (!HookState.isActive()) return;
                         try {
                             SessionConfiguration orig = (SessionConfiguration) param.args[0];
                             Surface vs = HookState.virtualSurface();
@@ -114,6 +116,7 @@ public final class Camera2Hook {
                 new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
+                        if (!HookState.isActive()) return;
                         try {
                             Surface vs = HookState.virtualSurface();
                             if (vs == null) return;
@@ -137,6 +140,7 @@ public final class Camera2Hook {
                 new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
+                        if (!HookState.isActive()) return;
                         try {
                             Surface vs = HookState.virtualSurface();
                             if (vs == null) return;
@@ -161,6 +165,7 @@ public final class Camera2Hook {
                 new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
+                        if (!HookState.isActive()) return;
                         try {
                             Surface vs = HookState.virtualSurface();
                             if (vs == null) return;
@@ -178,6 +183,7 @@ public final class Camera2Hook {
                 new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
+                        if (!HookState.isActive()) return;
                         try {
                             Surface vs = HookState.virtualSurface();
                             if (vs == null) return;
@@ -195,6 +201,7 @@ public final class Camera2Hook {
                 new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
+                        if (!HookState.isActive()) return;
                         try {
                             Surface s = (Surface) param.args[0];
                             Surface vs = HookState.virtualSurface();
@@ -212,6 +219,7 @@ public final class Camera2Hook {
                 new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
+                        if (!HookState.isActive()) return;
                         try {
                             Surface s = (Surface) param.args[0];
                             Surface vs = HookState.virtualSurface();
@@ -239,6 +247,7 @@ public final class Camera2Hook {
                 new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
+                        if (!HookState.isActive()) return;
                         try {
                             HookState.imageReaderFormat = (Integer) param.args[2];
                         } catch (Throwable ignored) {}
@@ -251,6 +260,7 @@ public final class Camera2Hook {
                 new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
+                        if (!HookState.isActive()) return;
                         try {
                             HookState.imageReaderFormat = (Integer) param.args[2];
                         } catch (Throwable ignored) {}

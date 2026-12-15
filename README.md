@@ -1,22 +1,23 @@
 # InstantSpoofer
 
-Cámara virtual para las historias de Instagram. App Android + módulo Xposed (API clásica, compatible con **Vector / LSPosed**) que sustituye la cámara de Instagram por una foto o un vídeo elegido por ti.
+Cámara virtual para las instantáneas de Instagram. App Android + módulo Xposed (API clásica, compatible con **Vector / LSPosed**) que sustituye la cámara de Instagram por una foto o un vídeo elegido por ti.
 
 <p align="center">
   <img src="docs/onboarding.png" width="240" alt="Bienvenida" />
   <img src="docs/main.png" width="240" alt="Pantalla principal" />
-  <img src="docs/instagram.png" width="240" alt="App objetivo" />
 </p>
 
 ## Qué hace
 
-- **Onboarding a pantalla completa** con estética modo oscuro de Instagram: bienvenida con el nombre en tipografía script y gradiente → petición de root → comprobación de dependencias (Vector / Zygisk / módulo activado) → app objetivo (detecta si Instagram está instalado).
-- **Autodetecta Instagram** y avisa si no está instalado.
-- **Elegir imagen o vídeo** y ver una **vista previa 9:16** con esquinas redondeadas, anillo degradado y cuadrícula.
-- **Recorte automático a 1 minuto** (máximo de historia de Instagram) en vídeos; las imágenes se convierten en un mp4 H.264 en bucle.
-- **Iniciar cámara virtual**: activa el módulo en Vector con scope a la app objetivo, escribe el medio y `config.json` en los datos de esa app, la reinicia, la abre y muestra una **notificación persistente** con botón **Detener**.
-- **Ajustes** (engranaje arriba a la derecha): elegir otra app objetivo, abrir la app automáticamente al iniciar, volver a ver el tutorial y créditos.
-- Créditos y enlace al repositorio en la parte inferior.
+- **Onboarding a pantalla completa** con estética modo oscuro de Instagram y selector de **idioma ES / EN** (por defecto español): bienvenida → root → dependencias (Vector / Zygisk / módulo) → app objetivo.
+- **Vista previa en formato instantánea**: cuadrado 1:1 con esquinas muy redondeadas, anillo degradado y cuadrícula.
+- **Zoom y encuadre con los dedos**: pellizca para hacer zoom, arrastra para recolocar y doble toque para restablecer. Lo que ves es exactamente lo que se transmite.
+- **Sin botón extra**: toca el cuadrado para elegir una foto o un vídeo (se ve un `+` y el aviso cuando está vacío).
+- **Recorte automático a 1 minuto** en vídeos; las imágenes se convierten en un mp4 H.264 en bucle.
+- **Botón circular degradado** de play / stop.
+- **Notificación persistente minimalista** ("InstantSpoofer · Activo en Instagram") con el icono vectorial de la app y acción **Detener**.
+- **Al detener se recupera la cámara real**: se cierra Instagram y, la próxima vez que lo abras, los hooks no tocan la cámara y funciona la cámara normal.
+- **Ajustes**: idioma, app objetivo mediante catálogo de aplicaciones, abrir la app automáticamente al iniciar, repetir el tutorial y créditos.
 
 ## Requisitos
 
@@ -30,7 +31,7 @@ Cámara virtual para las historias de Instagram. App Android + módulo Xposed (A
 1. Descarga el APK desde [Releases](../../releases).
 2. Instálalo y ábrelo: el onboarding te pedirá root y activará el módulo en Vector automáticamente.
 3. Concede root a InstantSpoofer en KernelSU/Magisk cuando lo pida.
-4. En la pantalla principal elige una foto o vídeo y pulsa **Iniciar cámara virtual**.
+4. Toca el cuadrado para elegir una foto o vídeo, ajusta el encuadre y pulsa el botón de play.
 
 ## Compilar
 
@@ -40,41 +41,40 @@ No usa Gradle: el build es `aapt2 → javac → d8 → zipalign → apksigner` c
 ./build.sh
 ```
 
-- Salida: `dist/InstantSpoofer-1.0.0.apk`.
+- Salida: `dist/InstantSpoofer-1.1.0.apk`.
 - Necesita JDK 11+ y Android SDK (build-tools y platform; se autodetectan en `ANDROID_HOME` / `ANDROID_SDK_ROOT`, o en `/tools/codex/android-sdk`).
-- La firma usa un keystore de debug local en `.signing/` (ignorado por git). Para distribuir una build propia, cambia la ruta/claves en `build.sh`.
+- La firma usa un keystore de debug local en `.signing/` (ignorado por git).
 
 ## Cómo funciona
 
-1. **MediaProcessor** copia el archivo elegido y lo normaliza a `spoofer_media.mp4`:
-   - imagen → 30 frames 720×1280 H.264 con `MediaCodec` + `MediaMuxer`;
-   - vídeo → remux con `MediaExtractor` + `MediaMuxer`, cortado a 60 s si hace falta.
-2. **SpooferConfig** ejecuta con `su` un script que crea `/data/data/<app objetivo>/files/instantspoofer/` con `media.mp4` y `config.json` (`{"active":true,"media":"..."}`), ajustando propietario y contexto SELinux al de la app objetivo. Además habilita el módulo y fija su scope en Vector con su CLI (`/data/adb/modules/zygisk_vector/cli`), y hace `am force-stop` de la app para que recargue los hooks.
-3. **Hook** (proceso de la app objetivo, `hook/HookMain`, `Camera2Hook`, `HookState`):
-   - `CameraManager.openCamera`, `CameraDeviceImpl.createCaptureSession*`, `CaptureRequest.Builder.addTarget/removeTarget/build`, `ImageReader.newInstance`.
-   - Cambia las salidas reales de la cámara por un `Surface` dummy y reproduce el medio en las superficies reales de la app: `MediaPlayer` en loop para la preview y un hilo `MediaCodec` decoder para superficies de tipo ImageReader.
-   - Un poller lee `config.json` cada 600 ms; cuando se escribe `{"active":false}` (botón Detener o acción de la notificación) se libera la reproducción.
-4. **SpooferService**: servicio en primer plano con la notificación "InstantSpoofer está activo" y acción **Detener**.
+1. Al elegir un archivo, la app guarda el original como `spoofer_source` y muestra la vista previa (imagen con orientación EXIF corregida o fotograma del vídeo).
+2. Al pulsar play, **MediaProcessor** genera `spoofer_media.mp4` a 720×1280:
+   - **Imagen**: renderiza el recorte 1:1 transformado (zoom/posición) y lo coloca en el centro de un fotograma 720×1280 con fondo atenuado; lo codifica con `MediaCodec` + `MediaMuxer`.
+   - **Vídeo**: `VideoTranscoder` decodifica con `MediaCodec` a una `SurfaceTexture`, dibuja en OpenGL ES el cuadrado 1:1 transformado sobre un fondo atenuado, codifica en H.264 y le copia el audio AAC; corta a 60 s si hace falta.
+3. **SpooferConfig** ejecuta con `su` un script que escribe `media.mp4` + `config.json` (`{"active":true,"media":"..."}`) en `/data/data/<app objetivo>/files/instantspoofer/` con propietario y contexto SELinux de la app objetivo, habilita el módulo y fija su scope en Vector con su CLI y hace `am force-stop` de la app.
+4. **Hook Camera2** (`hook/HookMain`, `Camera2Hook`, `HookState`): `CameraManager.openCamera`, `CameraDeviceImpl.createCaptureSession*`, `CaptureRequest.Builder.addTarget/removeTarget/build`, `ImageReader.newInstance`. Sólo actúa cuando `config.json` está activo: sustituye las salidas de la cámara por un `Surface` dummy y reproduce el medio en las superficies reales de la app (`MediaPlayer` para la preview y un `FeedThread` con `MediaCodec` para readers). El visor de Instantáneas de Instagram recorta el cuadrado central del feed, donde va el encuadre 1:1.
+5. Al detener (botón o notificación) se escribe `{"active":false}` y se hace `am force-stop` de la app objetivo; la próxima vez que se abra, los hooks están desactivados y la cámara real funciona con normalidad.
 
 ## Estructura
 
 ```
 app/src/main/java/com/samilososami/instantspoofer/
-├── MainActivity.java        pantalla principal
+├── MainActivity.java        pantalla principal (cuadrado + gestos + play)
 ├── OnboardingActivity.java  tutorial de 4 pantallas
-├── SettingsActivity.java    app objetivo, opciones y créditos
+├── SettingsActivity.java    idioma, app objetivo, opciones y créditos
+├── AppPickerActivity.java   catálogo de aplicaciones
 ├── SpooferService.java      notificación persistente + detener
 ├── hook/                    módulo Xposed (HookMain, Camera2Hook, HookState, FeedThread)
-├── ui/                      vistas propias (gradiente, preview 9:16, helpers)
-└── util/                    Prefs, Root, Deps, SpooferConfig, MediaProcessor
+├── ui/                      InstantPreviewView, PlayButton, GradientTextView, Ui
+└── util/                    Prefs, Lang, Root, Deps, SpooferConfig, MediaProcessor, VideoTranscoder, Transform
 ```
 
 ## Limitaciones
 
-- Solo engancha la API **Camera2** (no Camera1). No funciona con apps que usen la cámara antigua.
+- Solo engancha la API **Camera2** (no Camera1).
 - Los `ImageReader` en formato JPEG no se alimentan; sí las superficies de preview y los readers YUV/PRIVATE.
+- Al detener la transmisión se cierra la app objetivo para restaurar la cámara real.
 - Si reinstalas la app y KernelSU le asigna otro UID, tendrás que volver a concederle root en KernelSU.
-- Si el sistema mata el proceso de InstantSpoofer mientras la cámara está activa, el aviso persistente desaparece; vuelve a abrir la app y pulsa Detener/Iniciar.
 - Proyecto personal/educativo, sin garantías.
 
 ## Créditos

@@ -1,9 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">InstantSpoofer</string>
-    <string name="xposed_description">InstantSpoofer — cámara virtual para las historias de Instagram</string>
+    <string name="xposed_description">Cámara virtual para las instantáneas de Instagram</string>
     <string name="credits_name">Sami González Kamel</string>
     <string name="credits_handle">@samilososami</string>
     <string name="repo_url">https://github.com/samilososami/INSTAGRAM-instantspoofer</string>
     <string name="repo_label">github.com/samilososami/INSTAGRAM-instantspoofer</string>
+
+    <string name="lang_label">Idioma</string>
+    <string name="lang_es">ES</string>
+    <string name="lang_en">EN</string>
+
+    <string name="o_welcome_title">Bienvenido a InstantSpoofer.</string>
+    <string name="o_welcome_sub">Usa la foto o el vídeo que quieras en las instantáneas de Instagram.</string>
+    <string name="o_feat1_title">Elige una foto o un vídeo</string>
+    <string name="o_feat1_sub">Ajusta el encuadre con zoom y arrástralo dentro del cuadrado.</string>
+    <string name="o_feat2_title">Recorte automático</string>
+    <string name="o_feat2_sub">Los vídeos se cortan a 1 minuto.</string>
+    <string name="o_feat3_title">Cámara virtual</string>
+    <string name="o_feat3_sub">Sustituye la cámara de Instagram con un toque.</string>
+    <string name="o_start">Comenzar</string>
+    <string name="o_root_title">Acceso root</string>
+    <string name="o_root_sub">InstantSpoofer necesita root para configurar la app objetivo y activar el módulo.</string>
+    <string name="o_root_label">Root</string>
+    <string name="o_checking">Comprobando…</string>
+    <string name="o_root_ok">Concedido</string>
+    <string name="o_root_no">Sin root</string>
+    <string name="o_grant">Conceder root</string>
+    <string name="o_wait_root">Esperando…</string>
+    <string name="o_continue">Continuar</string>
+    <string name="o_root_denied">Root no concedido</string>
+    <string name="o_deps_title">Dependencias</string>
+    <string name="o_deps_sub">Necesitas Vector (o LSPosed) sobre Zygisk.</string>
+    <string name="o_dep_vector">Vector / LSPosed</string>
+    <string name="o_dep_zygisk">Zygisk</string>
+    <string name="o_dep_module">Módulo InstantSpoofer</string>
+    <string name="st_detected">Detectado</string>
+    <string name="st_not_found">No encontrado</string>
+    <string name="st_enabled">Activado</string>
+    <string name="st_disabled">Desactivado</string>
+    <string name="st_need_vector">Necesita Vector</string>
+    <string name="o_enable_module">Activar módulo</string>
+    <string name="o_enabling">Activando…</string>
+    <string name="o_retry">Comprobar de nuevo</string>
+    <string name="o_module_ok">Módulo activado</string>
+    <string name="o_module_fail">No se pudo activar el módulo</string>
+    <string name="o_target_ok">Instagram listo</string>
+    <string name="o_target_ok_sub">Instagram está instalado. Puedes cambiar la app objetivo en Ajustes.</string>
+    <string name="o_target_missing">Instagram no encontrado</string>
+    <string name="o_target_missing_sub">Instala Instagram o elige otra app objetivo en Ajustes.</string>
+    <string name="o_enter">Entrar en InstantSpoofer</string>
+
+    <string name="m_select_hint">Haz click para seleccionar una imagen o vídeo</string>
+    <string name="m_cd_preview">Instantánea</string>
+    <string name="m_cd_play">Iniciar cámara virtual</string>
+    <string name="m_cd_stop">Detener cámara virtual</string>
+    <string name="m_processing">Procesando…</string>
+    <string name="m_processing_image">Preparando imagen…</string>
+    <string name="m_processing_video">Preparando vídeo…</string>
+    <string name="m_starting">Iniciando…</string>
+    <string name="m_active">Activa en %1$s</string>
+    <string name="m_pick_first">Selecciona primero una imagen o un vídeo</string>
+    <string name="m_err_process">No se pudo procesar ese archivo</string>
+    <string name="m_err_no_root">Sin root</string>
+    <string name="m_err_not_installed">%1$s no está instalado</string>
+    <string name="m_err_activate">No se pudo iniciar la cámara virtual</string>
+    <string name="m_open_manually">Abre %1$s manualmente</string>
+
+    <string name="n_channel_name">InstantSpoofer</string>
+    <string name="n_channel_desc">InstantSpoofer</string>
+    <string name="n_title">InstantSpoofer</string>
+    <string name="n_text">Activo en %1$s</string>
+    <string name="n_stop">Detener</string>
+
+    <string name="s_title">Ajustes</string>
+    <string name="s_target">App objetivo</string>
+    <string name="s_auto_open">Abrir la app al iniciar</string>
+    <string name="s_auto_open_sub">Lanza la app objetivo al activar la cámara.</string>
+    <string name="s_tutorial">Volver a ver el tutorial</string>
+    <string name="s_about">Acerca de</string>
+    <string name="s_version">Versión %1$s</string>
+    <string name="s_credits">Creado por Sami González Kamel (@samilososami)</string>
+    <string name="s_target_changed">App objetivo: %1$s</string>
+    <string name="p_title">Elegir aplicación</string>
+
+    <string name="media_image_info">Imagen</string>
+    <string name="media_video_trimmed">Recortado a 1:00</string>
+    <string name="media_video_info">Vídeo · %1$s</string>
 </resources>
