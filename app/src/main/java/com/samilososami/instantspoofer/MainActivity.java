@@ -158,19 +158,10 @@ public class MainActivity extends Activity {
         body.addView(col, colLp);
 
         FrameLayout holder = new FrameLayout(this);
-        int ringPad = Ui.dp(this, 5);
-        float outerR = S * 0.27f;
-        GradientDrawable ring = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFFFFD600, 0xFFFF7A00, 0xFFFF0069, 0xFFD300C5, 0xFF7638FA});
-        ring.setShape(GradientDrawable.RECTANGLE);
-        ring.setCornerRadius(outerR);
-        holder.setBackground(ring);
-        holder.setPadding(ringPad, ringPad, ringPad, ringPad);
-        holder.setClipToPadding(true);
         LinearLayout.LayoutParams hlp = lp(S, S);
         holder.setLayoutParams(hlp);
         preview = new InstantPreviewView(this);
-        preview.setCornerRadius(Math.max(0f, outerR - ringPad));
+        preview.setRingWidth(Ui.dp(this, 5));
         preview.setContentDescription(getString(R.string.m_cd_preview));
         preview.setListener(new InstantPreviewView.Listener() {
             @Override

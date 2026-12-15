@@ -3,10 +3,12 @@ package com.samilososami.instantspoofer.ui;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
@@ -27,21 +29,28 @@ public class InstantPreviewView extends View {
     private final Transform transform = new Transform();
     private Listener listener;
 
+    /** Superellipse exponent measured from Instagram Instants' viewfinder (n = 3.4). */
+    private static final float SQUIRCLE_N = 3.4f;
+    private static final int[] RING_COLORS = { 0xFFFFD600, 0xFFFF7A00, 0xFFFF0069, 0xFFD300C5, 0xFF7638FA };
+
     private final Paint bmpPaint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+    private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path clipPath = new Path();
     private final RectF rf = new RectF();
+    private final RectF dst = new RectF();
+    private Path outerPath;
+    private Path innerPath;
     private final Rect srcInt = new Rect();
     private final float[] rect = new float[4];
     private final float density;
-    private float radius;
+    private float ringWidth;
     private final ScaleGestureDetector scaleDetector;
     private final GestureDetector gestureDetector;
 
     public InstantPreviewView(Context c) {
         super(c);
         density = c.getResources().getDisplayMetrics().density;
-        radius = 32f * density;
+        ringWidth = 5f * density;
         bgPaint.setColor(0xFF0E0E10);
 
         scaleDetector = new ScaleGestureDetector(c, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
@@ -102,11 +111,49 @@ public class InstantPreviewView extends View {
         listener = l;
     }
 
-    public void setCornerRadius(float px) {
-        if (px > 0) {
-            radius = px;
+    public void setRingWidth(float px) {
+        if (px >= 0) {
+            ringWidth = px;
+            outerPath = null;
+            innerPath = null;
             invalidate();
         }
+    }
+
+    private void ensurePaths() {
+        int w = getWidth(), h = getHeight();
+        if (w <= 0 || h <= 0) return;
+        if (outerPath == null) {
+            float r = Math.min(ringWidth, Math.min(w, h) / 4f);
+            outerPath = squirclePath(0f, 0f, w, h, SQUIRCLE_N);
+            innerPath = squirclePath(r, r, w - r, h - r, SQUIRCLE_N);
+            ringPaint.setShader(new LinearGradient(0f, 0f, w, h, RING_COLORS, null, Shader.TileMode.CLAMP));
+            dst.set(r, r, w - r, h - r);
+        }
+    }
+
+    private static Path squirclePath(float l, float t, float r, float b, float n) {
+        float cx = (l + r) / 2f, cy = (t + b) / 2f;
+        float a = (r - l) / 2f, h = (b - t) / 2f;
+        Path p = new Path();
+        int steps = 720;
+        float exp = 2f / n;
+        for (int i = 0; i <= steps; i++) {
+            double ang = 2.0 * Math.PI * i / steps;
+            double c = Math.cos(ang), s = Math.sin(ang);
+            float x = cx + a * (float) (Math.signum(c) * Math.pow(Math.abs(c), exp));
+            float y = cy + h * (float) (Math.signum(s) * Math.pow(Math.abs(s), exp));
+            if (i == 0) p.moveTo(x, y); else p.lineTo(x, y);
+        }
+        p.close();
+        return p;
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        outerPath = null;
+        innerPath = null;
     }
 
     public void setMedia(Bitmap b, Transform t) {
@@ -164,13 +211,16 @@ public class InstantPreviewView extends View {
     protected void onDraw(Canvas canvas) {
         int w = getWidth(), h = getHeight();
         if (w == 0 || h == 0) return;
-        clipPath.reset();
-        rf.set(0, 0, w, h);
-        clipPath.addRoundRect(rf, radius, radius, Path.Direction.CW);
+        ensurePaths();
+        // gradient ring clipped to the squircle silhouette
         canvas.save();
-        canvas.clipPath(clipPath);
+        canvas.clipPath(outerPath);
+        canvas.drawRect(0, 0, w, h, ringPaint);
+        canvas.restore();
+        // media clipped to the inner squircle
+        canvas.save();
+        canvas.clipPath(innerPath);
         canvas.drawRect(0, 0, w, h, bgPaint);
-
         if (bitmap != null && !bitmap.isRecycled()) {
             transform.srcRect(iw, ih, rect);
             srcInt.set(
@@ -179,10 +229,9 @@ public class InstantPreviewView extends View {
                     Math.min(bitmap.getWidth(), Math.round(rect[2])),
                     Math.min(bitmap.getHeight(), Math.round(rect[3])));
             if (srcInt.width() > 0 && srcInt.height() > 0) {
-                canvas.drawBitmap(bitmap, srcInt, rf, bmpPaint);
+                canvas.drawBitmap(bitmap, srcInt, dst, bmpPaint);
             }
         }
-
         canvas.restore();
     }
 }

@@ -41,7 +41,7 @@ No usa Gradle: el build es `aapt2 → javac → d8 → zipalign → apksigner` c
 ./build.sh
 ```
 
-- Salida: `dist/InstantSpoofer-1.1.1.apk`.
+- Salida: `dist/InstantSpoofer-1.1.2.apk`.
 - Necesita JDK 11+ y Android SDK (build-tools y platform; se autodetectan en `ANDROID_HOME` / `ANDROID_SDK_ROOT`, o en `/tools/codex/android-sdk`).
 - La firma usa un keystore de debug local en `.signing/` (ignorado por git).
 
