@@ -34,8 +34,9 @@ final class VideoTranscoder {
             "void main(){ gl_Position = aPos; vTex = aTex; }\n";
     private static final String FS =
             "#extension GL_OES_EGL_image_external : require\nprecision mediump float;\n" +
-            "varying vec2 vTex;\nuniform samplerExternalOES sTex;\nuniform float uDim;\n" +
-            "void main(){ gl_FragColor = vec4(texture2D(sTex, vTex).rgb * uDim, 1.0); }\n";
+            "varying vec2 vTex;\nuniform samplerExternalOES sTex;\nuniform mat4 uST;\n" +
+            "void main(){ vec2 c = clamp(vTex, 0.0, 1.0); vec2 t = (uST * vec4(c, 0.0, 1.0)).xy;\n" +
+            "  gl_FragColor = texture2D(sTex, t); }\n";
 
     private VideoTranscoder() {}
 
@@ -122,7 +123,7 @@ final class VideoTranscoder {
             int aPos = GLES20.glGetAttribLocation(program, "aPos");
             int aTex = GLES20.glGetAttribLocation(program, "aTex");
             int uTex = GLES20.glGetUniformLocation(program, "sTex");
-            int uDim = GLES20.glGetUniformLocation(program, "uDim");
+            int uST = GLES20.glGetUniformLocation(program, "uST");
             int[] texIds = new int[1];
             GLES20.glGenTextures(1, texIds, 0);
             int texId = texIds[0];
@@ -155,20 +156,21 @@ final class VideoTranscoder {
 
             float[] nr = new float[4];
             new Transform(tr.scale, tr.ox, tr.oy).normRect(visW, visH, nr);
+            // full-bleed 9:16 source rect: same width as the square, taller around the same centre
+            float cyN = (nr[1] + nr[3]) / 2f;
+            float halfH = (nr[3] - nr[1]) * ((float) H / MediaProcessor.OUT_SIZE) / 2f;
+            float yT = cyN - halfH, yB = cyN + halfH;
             // quad corners: BL, BR, TL, TR in SurfaceTexture space (v=0 bottom)
             float[] uvST = {
-                    nr[0], 1f - nr[3],  nr[2], 1f - nr[3],
-                    nr[0], 1f - nr[1],  nr[2], 1f - nr[1] };
-            float halfSq = (float) MediaProcessor.OUT_SIZE / H;
-            FloatBuffer posBg = floatBuffer(new float[]{ -1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f });
-            FloatBuffer posFg = floatBuffer(new float[]{ -1f, -halfSq, 1f, -halfSq, -1f, halfSq, 1f, halfSq });
+                    nr[0], 1f - yB,  nr[2], 1f - yB,
+                    nr[0], 1f - yT,  nr[2], 1f - yT };
+            FloatBuffer posBuf = floatBuffer(new float[]{ -1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f });
             FloatBuffer texBuf = floatBuffer(uvST);
             float[] stm = new float[16];
-            float[] finalTex = new float[8];
 
             dec.start();
             enc.start();
-            Log.i("InstantSpoofer", "transcode: started rot=" + rot + " dims=" + cw + "x" + ch + " audio=" + (af != null) + " rect=" + java.util.Arrays.toString(nr));
+            Log.i("InstantSpoofer", "transcode: started rot=" + rot + " dims=" + cw + "x" + ch + " audio=" + (af != null) + " rect=" + java.util.Arrays.toString(nr) + " fullY=" + yT + ".." + yB);
 
             MediaCodec.BufferInfo oinfo = new MediaCodec.BufferInfo();
             MediaCodec.BufferInfo einfo = new MediaCodec.BufferInfo();
@@ -211,15 +213,7 @@ final class VideoTranscoder {
                         if (!got && framesDrawn < 3) Log.w("InstantSpoofer", "transcode: frameAvailable timeout at frame " + framesDrawn);
                         st.updateTexImage();
                         st.getTransformMatrix(stm);
-                        for (int i = 0; i < 4; i++) {
-                            float u = uvST[i * 2], v = uvST[i * 2 + 1];
-                            finalTex[i * 2] = stm[0] * u + stm[4] * v + stm[12];
-                            finalTex[i * 2 + 1] = stm[1] * u + stm[5] * v + stm[13];
-                        }
-                        texBuf.position(0);
-                        texBuf.put(finalTex);
-                        texBuf.position(0);
-                        drawFrame(program, aPos, aTex, uTex, uDim, posBg, posFg, texBuf, texId);
+                        drawFrame(program, aPos, aTex, uTex, uST, posBuf, texBuf, texId, stm);
                         EGLExt.eglPresentationTimeANDROID(display, esurf, ptsNs);
                         EGL14.eglSwapBuffers(display, esurf);
                         framesDrawn++;
@@ -293,8 +287,8 @@ final class VideoTranscoder {
         }
     }
 
-    private static void drawFrame(int program, int aPos, int aTex, int uTex, int uDim,
-                                  FloatBuffer posBg, FloatBuffer posFg, FloatBuffer texBuf, int texId) {
+    private static void drawFrame(int program, int aPos, int aTex, int uTex, int uST,
+                                  FloatBuffer posBuf, FloatBuffer texBuf, int texId, float[] stm) {
         GLES20.glViewport(0, 0, W, H);
         GLES20.glClearColor(0f, 0f, 0f, 1f);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
@@ -302,19 +296,13 @@ final class VideoTranscoder {
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
         GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, texId);
         GLES20.glUniform1i(uTex, 0);
+        GLES20.glUniformMatrix4fv(uST, 1, false, stm, 0);
+        posBuf.position(0);
+        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, posBuf);
+        GLES20.glEnableVertexAttribArray(aPos);
         texBuf.position(0);
         GLES20.glVertexAttribPointer(aTex, 2, GLES20.GL_FLOAT, false, 0, texBuf);
         GLES20.glEnableVertexAttribArray(aTex);
-        GLES20.glEnableVertexAttribArray(aPos);
-        // dimmed stretched backdrop
-        posBg.position(0);
-        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, posBg);
-        GLES20.glUniform1f(uDim, 0.30f);
-        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
-        // crisp 1:1 square in the centre
-        posFg.position(0);
-        GLES20.glVertexAttribPointer(aPos, 2, GLES20.GL_FLOAT, false, 0, posFg);
-        GLES20.glUniform1f(uDim, 1.0f);
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
         GLES20.glDisableVertexAttribArray(aPos);
         GLES20.glDisableVertexAttribArray(aTex);

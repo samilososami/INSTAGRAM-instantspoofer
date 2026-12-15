@@ -28,8 +28,6 @@ public class InstantPreviewView extends View {
     private Listener listener;
 
     private final Paint bmpPaint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
-    private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path clipPath = new Path();
     private final RectF rf = new RectF();
@@ -44,11 +42,6 @@ public class InstantPreviewView extends View {
         super(c);
         density = c.getResources().getDisplayMetrics().density;
         radius = 32f * density;
-        gridPaint.setColor(0x33FFFFFF);
-        gridPaint.setStrokeWidth(Math.max(1f, 1f * density));
-        borderPaint.setStyle(Paint.Style.STROKE);
-        borderPaint.setStrokeWidth(Math.max(1f, 1f * density));
-        borderPaint.setColor(0x1FFFFFFF);
         bgPaint.setColor(0xFF0E0E10);
 
         scaleDetector = new ScaleGestureDetector(c, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
@@ -190,15 +183,6 @@ public class InstantPreviewView extends View {
             }
         }
 
-        // thirds grid
-        float x1 = w / 3f, x2 = 2 * w / 3f;
-        float y1 = h / 3f, y2 = 2 * h / 3f;
-        canvas.drawLine(x1, 0, x1, h, gridPaint);
-        canvas.drawLine(x2, 0, x2, h, gridPaint);
-        canvas.drawLine(0, y1, w, y1, gridPaint);
-        canvas.drawLine(0, y2, w, y2, gridPaint);
-
         canvas.restore();
-        canvas.drawRoundRect(rf, radius, radius, borderPaint);
     }
 }

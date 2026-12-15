@@ -158,7 +158,7 @@ public class MainActivity extends Activity {
         body.addView(col, colLp);
 
         FrameLayout holder = new FrameLayout(this);
-        int ringPad = Ui.dp(this, 3);
+        int ringPad = Ui.dp(this, 5);
         float outerR = S * 0.27f;
         GradientDrawable ring = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{0xFFFFD600, 0xFFFF7A00, 0xFFFF0069, 0xFFD300C5, 0xFF7638FA});

@@ -9,7 +9,9 @@ import android.graphics.ImageFormat;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Rect;
+import android.graphics.BitmapShader;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.media.ExifInterface;
 import android.media.Image;
 import android.media.MediaCodec;
@@ -146,8 +148,8 @@ public final class MediaProcessor {
         return String.format(java.util.Locale.US, "%d:%02d", s / 60, s % 60);
     }
 
-    /** Renders the transformed square image (720x720). */
-    public static Bitmap renderSquareImage(File src, Transform tr) {
+    /** Renders the full-bleed 9:16 frame (720x1280) whose centre square matches the transform. */
+    public static Bitmap renderFrameImage(File src, Transform tr) {
         Bitmap raw = null;
         try {
             BitmapFactory.Options o = new BitmapFactory.Options();
@@ -163,13 +165,20 @@ public final class MediaProcessor {
             float iw = raw.getWidth(), ih = raw.getHeight();
             float[] r = new float[4];
             new Transform(tr.scale, tr.ox, tr.oy).srcRect(iw, ih, r);
-            Bitmap out = Bitmap.createBitmap(OUT_SIZE, OUT_SIZE, Bitmap.Config.ARGB_8888);
+            float vis = Math.max(1f, r[2] - r[0]);
+            float cx = (r[0] + r[2]) / 2f;
+            float cy = (r[1] + r[3]) / 2f;
+            Bitmap out = Bitmap.createBitmap(FRAME_W, FRAME_H, Bitmap.Config.ARGB_8888);
             Canvas cv = new Canvas(out);
             Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
-            Rect srcInt = new Rect(
-                    Math.max(0, Math.round(r[0])), Math.max(0, Math.round(r[1])),
-                    Math.min(raw.getWidth(), Math.round(r[2])), Math.min(raw.getHeight(), Math.round(r[3])));
-            cv.drawBitmap(raw, srcInt, new RectF(0, 0, OUT_SIZE, OUT_SIZE), p);
+            BitmapShader sh = new BitmapShader(raw, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            Matrix m = new Matrix();
+            float scale = FRAME_W / vis;
+            m.setScale(scale, scale);
+            m.postTranslate(FRAME_W / 2f - cx * scale, FRAME_H / 2f - cy * scale);
+            sh.setLocalMatrix(m);
+            p.setShader(sh);
+            cv.drawRect(0, 0, FRAME_W, FRAME_H, p);
             return out;
         } catch (Throwable e) {
             return null;
@@ -182,12 +191,11 @@ public final class MediaProcessor {
     public static boolean normalize(Context ctx, File src, String kind, File out, Transform tr, StringBuilder err) {
         try { if (out.exists()) out.delete(); } catch (Throwable ignored) {}
         if ("image".equals(kind)) {
-            Bitmap bmp = renderSquareImage(src, tr);
-            if (bmp == null) {
+            Bitmap frame = renderFrameImage(src, tr);
+            if (frame == null) {
                 if (err != null) err.append("decode image failed");
                 return false;
             }
-            Bitmap frame = buildPortraitFrame(bmp);
             boolean ok = imageToMp4(frame, out);
             if (!ok && err != null) err.append("encode image failed");
             return ok;
@@ -383,17 +391,6 @@ public final class MediaProcessor {
                 vb.put(row * vStride + col * vPix, (byte) Math.max(16, Math.min(240, v)));
             }
         }
-    }
-
-    /** Places the 720x720 square in the centre of a 720x1280 portrait frame with a dimmed backdrop. */
-    private static Bitmap buildPortraitFrame(Bitmap square) {
-        Bitmap frame = Bitmap.createBitmap(FRAME_W, FRAME_H, Bitmap.Config.ARGB_8888);
-        Canvas cv = new Canvas(frame);
-        Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
-        cv.drawBitmap(square, null, new Rect(0, 0, FRAME_W, FRAME_H), p);
-        cv.drawColor(0xB0000000);
-        cv.drawBitmap(square, null, new Rect(0, SQ_Y, OUT_SIZE, SQ_Y + OUT_SIZE), p);
-        return frame;
     }
 
     /** Fallback square thumbnail when a video frame cannot be decoded. */
