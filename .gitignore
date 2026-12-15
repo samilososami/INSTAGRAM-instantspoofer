@@ -1,0 +1,20 @@
+# build outputs
+build/
+dist/
+*.apk
+*.aab
+
+# signing material (never commit)
+.signing/
+*.keystore
+*.jks
+
+# ide / gradle
+.idea/
+.gradle/
+*.iml
+local.properties
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">InstantSpoofer</string>
+    <string name="xposed_description">InstantSpoofer — cámara virtual para las historias de Instagram</string>
+    <string name="credits_name">Sami González Kamel</string>
+    <string name="credits_handle">@samilososami</string>
+    <string name="repo_url">https://github.com/samilososami/INSTAGRAM-instantspoofer</string>
+    <string name="repo_label">github.com/samilososami/INSTAGRAM-instantspoofer</string>
+</resources>

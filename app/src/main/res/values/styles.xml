@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.InstantSpoofer" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ig_bg</item>
+        <item name="android:colorBackground">@color/ig_bg</item>
+        <item name="android:colorAccent">@color/ig_blue</item>
+        <item name="android:colorPrimary">@color/ig_bg</item>
+        <item name="android:colorPrimaryDark">@color/ig_bg</item>
+        <item name="android:statusBarColor">@color/ig_bg</item>
+        <item name="android:navigationBarColor">@color/ig_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:textColorPrimary">@color/ig_text</item>
+        <item name="android:textColorSecondary">@color/ig_text_secondary</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+</resources>
