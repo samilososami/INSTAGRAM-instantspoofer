@@ -25,7 +25,7 @@ import com.samilososami.instantspoofer.util.Prefs;
 
 /** Language, target app picker entry, behavior options and credits. */
 public class SettingsActivity extends Activity {
-    private static final String VERSION = "1.1.3";
+    private static final String VERSION = "1.1.4";
 
     private ImageView targetIcon;
     private TextView targetLabel, targetPackage;

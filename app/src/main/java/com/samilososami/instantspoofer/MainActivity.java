@@ -125,6 +125,17 @@ public class MainActivity extends Activity {
             }
         } catch (Throwable ignored) {}
         if (uri == null) return;
+        // Only accept content:// URIs from other providers whose MIME type is image/* or video/*.
+        try {
+            if (!"content".equals(uri.getScheme())) return;
+            String auth = uri.getAuthority();
+            if (auth == null || auth.startsWith(getPackageName())) return;
+            String type = getContentResolver().getType(uri);
+            if (type == null) type = intent.getType();
+            if (type == null || !(type.startsWith("image/") || type.startsWith("video/"))) return;
+        } catch (Throwable t) {
+            return;
+        }
         // clear so a configuration change does not reload the shared file again
         intent.setAction(null);
         if (Prefs.active(this)) stopCamera();
