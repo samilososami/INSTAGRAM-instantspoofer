@@ -12,7 +12,7 @@ Cámara virtual para las instantáneas de Instagram. App Android + módulo Xpose
 - **Onboarding a pantalla completa** con estética modo oscuro de Instagram y selector de **idioma ES / EN** (por defecto español): bienvenida → root → dependencias (Vector / Zygisk / módulo) → app objetivo.
 - **Vista previa en formato instantánea**: cuadrado 1:1 con esquinas muy redondeadas y anillo degradado.
 - **Zoom y encuadre con los dedos**: pellizca para hacer zoom, arrastra para recolocar y doble toque para restablecer. Lo que ves es exactamente lo que se transmite.
-- **Sin botón extra**: toca el cuadrado para elegir una foto o un vídeo (se ve un `+` y el aviso cuando está vacío).
+- **Sin botón extra**: toca el cuadrado para abrir el selector de fotos y vídeos del sistema (se ve un `+` y el aviso cuando está vacío). También puedes **compartir** una foto o vídeo desde la galería con InstantSpoofer y se carga directamente.
 - **Recorte automático a 1 minuto** en vídeos; las imágenes se convierten en un mp4 H.264 en bucle.
 - **Botón circular degradado** de play / stop.
 - **Notificación persistente minimalista** ("InstantSpoofer · Activo en Instagram") con el icono vectorial de la app y acción **Detener**.
@@ -41,7 +41,7 @@ No usa Gradle: el build es `aapt2 → javac → d8 → zipalign → apksigner` c
 ./build.sh
 ```
 
-- Salida: `dist/InstantSpoofer-1.1.2.apk`.
+- Salida: `dist/InstantSpoofer-1.1.3.apk`.
 - Necesita JDK 11+ y Android SDK (build-tools y platform; se autodetectan en `ANDROID_HOME` / `ANDROID_SDK_ROOT`, o en `/tools/codex/android-sdk`).
 - La firma usa un keystore de debug local en `.signing/` (ignorado por git).
 

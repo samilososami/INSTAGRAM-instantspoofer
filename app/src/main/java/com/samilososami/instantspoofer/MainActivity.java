@@ -15,6 +15,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -41,6 +42,7 @@ import com.samilososami.instantspoofer.util.SpooferConfig;
 import com.samilososami.instantspoofer.util.Transform;
 
 import java.io.File;
+import java.util.ArrayList;
 
 /** Main screen: square instant preview with gestures and the play/stop button. */
 public class MainActivity extends Activity {
@@ -99,6 +101,34 @@ public class MainActivity extends Activity {
                 startForegroundService(new Intent(this, SpooferService.class).setAction(SpooferService.ACTION_START));
             } catch (Throwable ignored) {}
         }
+        handleShareIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleShareIntent(intent);
+    }
+
+    private void handleShareIntent(Intent intent) {
+        if (intent == null) return;
+        String action = intent.getAction();
+        if (!Intent.ACTION_SEND.equals(action) && !Intent.ACTION_SEND_MULTIPLE.equals(action)) return;
+        android.net.Uri uri = null;
+        try {
+            if (Intent.ACTION_SEND.equals(action)) {
+                uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            } else {
+                ArrayList<android.net.Uri> list = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+                if (list != null && !list.isEmpty()) uri = list.get(0);
+            }
+        } catch (Throwable ignored) {}
+        if (uri == null) return;
+        // clear so a configuration change does not reload the shared file again
+        intent.setAction(null);
+        if (Prefs.active(this)) stopCamera();
+        processMedia(uri);
     }
 
     private LinearLayout.LayoutParams lp(int w, int h) {
@@ -207,6 +237,7 @@ public class MainActivity extends Activity {
         playBtn = new PlayButton(this);
         LinearLayout.LayoutParams plp = lp(Ui.dp(this, 94), Ui.dp(this, 94));
         plp.topMargin = Ui.dp(this, 28);
+        plp.gravity = Gravity.CENTER_HORIZONTAL;
         playBtn.setLayoutParams(plp);
         playBtn.setOnClickListener(v -> onPlayClicked());
         col.addView(playBtn);
@@ -275,10 +306,17 @@ public class MainActivity extends Activity {
     private void pickMedia() {
         if (busy) return;
         if (Prefs.active(this)) stopCamera();
-        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        i.addCategory(Intent.CATEGORY_OPENABLE);
-        i.setType("*/*");
-        i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
+        Intent i;
+        if (Build.VERSION.SDK_INT >= 33) {
+            i = new Intent(MediaStore.ACTION_PICK_IMAGES);
+            i.setType("*/*");
+            i.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, 1);
+        } else {
+            i = new Intent(Intent.ACTION_GET_CONTENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
+        }
         try {
             startActivityForResult(i, REQ_PICK);
         } catch (Throwable t) {

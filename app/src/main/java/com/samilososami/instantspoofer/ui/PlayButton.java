@@ -137,11 +137,12 @@ public class PlayButton extends View {
         }
         if (!active) {
             float s = r * 0.36f;
-            float ox = r * 0.08f;
+            float ox = r * 0.03f;
+            float halfW = s * 0.82f;
             triangle.reset();
-            triangle.moveTo(cx - s * 0.62f + ox, cy - s);
-            triangle.lineTo(cx - s * 0.62f + ox, cy + s);
-            triangle.lineTo(cx + s * 1.02f + ox, cy);
+            triangle.moveTo(cx - halfW + ox, cy - s);
+            triangle.lineTo(cx - halfW + ox, cy + s);
+            triangle.lineTo(cx + halfW + ox, cy);
             triangle.close();
             icon.setStyle(Paint.Style.FILL_AND_STROKE);
             icon.setStrokeWidth(6f * density);

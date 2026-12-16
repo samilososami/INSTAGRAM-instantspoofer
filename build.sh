@@ -10,7 +10,7 @@ PLATFORM="$SDK/platforms/android-36/android.jar"
 [ -f "$PLATFORM" ] || PLATFORM="$(ls "$SDK"/platforms/*/android.jar | sort -V | tail -n1)"
 API_JAR="$P/app/libs/api-82.jar"
 OUT="$P/dist"
-NAME="InstantSpoofer-1.1.2"
+NAME="InstantSpoofer-1.1.3"
 B="$P/build"
 rm -rf "$B"; mkdir -p "$B/gen" "$B/classes" "$B/dex" "$OUT"
 
@@ -20,7 +20,7 @@ echo "== aapt2 link"
 "$BT/aapt2" link -o "$B/unsigned.apk" -I "$PLATFORM" \
   --manifest "$P/app/src/main/AndroidManifest.xml" -R "$B/res.zip" \
   --java "$B/gen" --auto-add-overlay -A "$P/app/src/main/assets" \
-  --min-sdk-version 29 --target-sdk-version 34 --version-code 4 --version-name 1.1.2
+  --min-sdk-version 29 --target-sdk-version 34 --version-code 5 --version-name 1.1.3
 
 echo "== javac"
 find "$P/app/src/main/java" -name '*.java' > "$B/sources.txt"
