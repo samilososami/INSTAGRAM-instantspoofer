@@ -156,21 +156,24 @@ final class VideoTranscoder {
 
             float[] nr = new float[4];
             new Transform(tr.scale, tr.ox, tr.oy).normRect(visW, visH, nr);
-            // full-bleed 9:16 source rect: same width as the square, taller around the same centre
+            // 3:4 source rect centred on the square crop; the square maps to SQUARE_SIZE px of the frame
+            float cxN = (nr[0] + nr[2]) / 2f;
             float cyN = (nr[1] + nr[3]) / 2f;
-            float halfH = (nr[3] - nr[1]) * ((float) H / MediaProcessor.OUT_SIZE) / 2f;
+            float halfW = (nr[2] - nr[0]) * ((float) W / MediaProcessor.SQUARE_SIZE) / 2f;
+            float halfH = (nr[3] - nr[1]) * ((float) H / MediaProcessor.SQUARE_SIZE) / 2f;
+            float xL = cxN - halfW, xR = cxN + halfW;
             float yT = cyN - halfH, yB = cyN + halfH;
             // quad corners: BL, BR, TL, TR in SurfaceTexture space (v=0 bottom)
             float[] uvST = {
-                    nr[0], 1f - yB,  nr[2], 1f - yB,
-                    nr[0], 1f - yT,  nr[2], 1f - yT };
+                    xL, 1f - yB,  xR, 1f - yB,
+                    xL, 1f - yT,  xR, 1f - yT };
             FloatBuffer posBuf = floatBuffer(new float[]{ -1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f });
             FloatBuffer texBuf = floatBuffer(uvST);
             float[] stm = new float[16];
 
             dec.start();
             enc.start();
-            Log.i("InstantSpoofer", "transcode: started rot=" + rot + " dims=" + cw + "x" + ch + " audio=" + (af != null) + " rect=" + java.util.Arrays.toString(nr) + " fullY=" + yT + ".." + yB);
+            Log.i("InstantSpoofer", "transcode: started rot=" + rot + " dims=" + cw + "x" + ch + " audio=" + (af != null) + " rect=" + java.util.Arrays.toString(nr) + " uvX=" + xL + ".." + xR + " uvY=" + yT + ".." + yB);
 
             MediaCodec.BufferInfo oinfo = new MediaCodec.BufferInfo();
             MediaCodec.BufferInfo einfo = new MediaCodec.BufferInfo();

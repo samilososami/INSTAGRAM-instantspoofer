@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     package="com.samilososami.instantspoofer"
-    android:versionCode="6"
-    android:versionName="1.1.4">
+    android:versionCode="7"
+    android:versionName="1.1.5">
 
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
 
@@ -21,6 +21,18 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.InstantSpoofer">
+
+        <!-- Vector/LSPosed read these to recognise the APK as an Xposed module and refresh its
+             stored path when the app is updated (without them a reinstall left a stale path). -->
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true" />
+        <meta-data
+            android:name="xposeddescription"
+            android:value="Cámara virtual para las instantáneas de Instagram" />
+        <meta-data
+            android:name="xposedminversion"
+            android:value="93" />
 
         <activity
             android:name=".OnboardingActivity"

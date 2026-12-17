@@ -30,14 +30,17 @@ import java.nio.ByteBuffer;
 import java.util.Arrays;
 import android.util.Log;
 
-/** Copies, probes and normalises the chosen media into a square 720x720 H.264 mp4. */
+/** Copies, probes and normalises the chosen media into a 1080x1440 H.264 mp4 for Instagram's camera surface. */
 public final class MediaProcessor {
 
     public static final long STORY_MAX_US = 60_000_000L;
     public static final int OUT_SIZE = 720;
-    public static final int FRAME_W = 720;
-    public static final int FRAME_H = 1280;
-    public static final int SQ_Y = (FRAME_H - OUT_SIZE) / 2;
+    // Instagram's Instants preview surface is 1080x1440 (3:4) and its rounded viewport is the central
+    // 990x866.  Export at that 3:4 size so MediaPlayer doesn't stretch the video (a 9:16 frame got
+    // squashed vertically), with the 1:1 crop at SQUARE_SIZE x SQUARE_SIZE centred in the viewport.
+    public static final int FRAME_W = 1080;
+    public static final int FRAME_H = 1440;
+    public static final int SQUARE_SIZE = 866;
 
     private MediaProcessor() {}
 
@@ -148,7 +151,7 @@ public final class MediaProcessor {
         return String.format(java.util.Locale.US, "%d:%02d", s / 60, s % 60);
     }
 
-    /** Renders the full-bleed 9:16 frame (720x1280) whose centre square matches the transform. */
+    /** Renders the 3:4 frame (1080x1440) whose centred 866px square matches the transform. */
     public static Bitmap renderFrameImage(File src, Transform tr) {
         Bitmap raw = null;
         try {
@@ -173,7 +176,7 @@ public final class MediaProcessor {
             Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
             BitmapShader sh = new BitmapShader(raw, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
             Matrix m = new Matrix();
-            float scale = FRAME_W / vis;
+            float scale = SQUARE_SIZE / vis;
             m.setScale(scale, scale);
             m.postTranslate(FRAME_W / 2f - cx * scale, FRAME_H / 2f - cy * scale);
             sh.setLocalMatrix(m);
